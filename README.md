@@ -11,7 +11,10 @@ prototype. It is a demo on synthetic data, not a production system.
 
 **Live demo: https://sdoc-hackathon.vercel.app** (works on a phone; no login)
 
-**One-page overview (PDF):** [docs/SDOC-Check-Overview.pdf](docs/SDOC-Check-Overview.pdf)
+**One-page overview (PDF):** [docs/Tallymark-Overview.pdf](docs/Tallymark-Overview.pdf)
+(the original hackathon overview is [docs/SDOC-Check-Overview.pdf](docs/SDOC-Check-Overview.pdf))
+
+![Tallymark showing one digit off in a draft bill of lading's gross weight](docs/screenshot.png)
 
 ![How one email becomes a verdict](docs/architecture.png)
 
@@ -22,6 +25,7 @@ Open the live demo and use the search box, or add `#email_004` to the address to
 | Email | What it shows |
 |---|---|
 | `email_001` | A clean check: "No mismatch detected" |
+| `email_416` | One digit off in the gross weight (the landing page sample) |
 | `email_004` | Two mismatches (consignee, notify party), each with the exact SI and BL line it was read from |
 | `email_003` | A request for the draft BL: nothing to compare yet, and it says so instead of passing |
 | `email_516` | A blank value: the case goes to review. Fill it in, press *Save & re-check*, then *Undo* |

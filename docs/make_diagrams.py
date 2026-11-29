@@ -3,11 +3,11 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 OUT = Path(__file__).parent
-INK, MUTED, LINE, BG = "#1c1c1e", "#5b5b61", "#c7c7cc", "#ffffff"
-RULE = ("#eaf2ff", "#0a5fd6")
-AI = ("#f5eeff", "#7d3cc8")
-HUMAN = ("#fff3e0", "#b85c00")
-OK, BAD, GRAY = ("#e6f6ec", "#1f8a4c"), ("#fdeaea", "#c62828"), ("#f0f0f3", "#6e6e73")
+INK, MUTED, LINE, BG = "#17212b", "#4f5d6a", "#c3ccd3", "#ffffff"
+RULE = ("#e8f0f4", "#17597a")
+AI = ("#f2f4f5", "#4f5d6a")
+HUMAN = ("#fbf3dc", "#8a5d00")
+OK, BAD, GRAY = ("#e5f2eb", "#1d7348"), ("#fbeae3", "#b53d12"), ("#eef1f3", "#66737e")
 # the app's own fonts (Inter, from the same Google Fonts link as static/index.html, then the same fallbacks)
 FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif'
 FONT_CSS = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');"
