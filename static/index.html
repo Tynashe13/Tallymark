@@ -233,6 +233,14 @@ h2.subject{font-size:21px;font-weight:700;letter-spacing:-.25px;margin:16px 0 6p
 .bar{height:6px;border-radius:6px;background:var(--fill2);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .4s}
 #toast{position:fixed;z-index:9;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:12px;background:rgba(30,30,34,.86);color:#fff;font-size:13px;pointer-events:none;transition:.25s;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.good{background:#146c36}
+#toast.good::before{content:"✓";font-weight:700;margin-right:8px}
+.notice{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 14px;margin-bottom:14px;animation:arrive .35s cubic-bezier(.2,.8,.2,1)}
+.notice svg.i{width:24px;height:24px;flex:none}
+.notice div{flex:1;min-width:0}.notice b{display:block;font-size:14.5px}.notice span{display:block;font-size:12.5px;color:var(--text2)}
+.notice.good{background:var(--green-bg)}.notice.good svg.i,.notice.good b{color:var(--green)}
+.notice.warn{background:var(--orange-bg)}.notice.warn svg.i,.notice.warn b{color:var(--orange)}
+@keyframes arrive{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 #toast.problem{background:#8f300e;max-width:min(92vw,460px);text-align:center;line-height:1.4}
 
 /* ---------- landing: what the product does, before an email is opened ---------- */
@@ -247,6 +255,11 @@ h2.subject{font-size:21px;font-weight:700;letter-spacing:-.25px;margin:16px 0 6p
 /* the landing example alone uses a true red and green: what the draft says, and what it should say */
 .proof{--red:#bf2329;--red-bg:rgba(209,52,59,.12);--green:#157a3c;--green-bg:rgba(21,122,60,.12)}
 @media (prefers-color-scheme:dark){.proof{--red:#ff6b72;--red-bg:rgba(255,99,105,.18);--green:#4ddb8a;--green-bg:rgba(77,219,138,.15)}}
+.proof .act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.proof .act span{font-size:12px;color:var(--text2)}
+.proof .btn.accept{background:#157a3c;color:#fff}.proof .btn.accept:hover{filter:brightness(1.1)}
+.proof.done h3{display:flex;align-items:center;gap:8px;color:var(--green)}.proof.done h3 svg.i{width:20px;height:20px}
+.proof .fresh{animation:arrive .35s cubic-bezier(.2,.8,.2,1)}
 .proof .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .proof b{display:block;font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .proof .pair>div{border-radius:10px;padding:10px 12px}
@@ -313,7 +326,7 @@ h2.subject{font-size:21px;font-weight:700;letter-spacing:-.25px;margin:16px 0 6p
 @media (prefers-contrast:more){:root{--sep:var(--text3);--text2:var(--text)}}
 /* one centred reading column on wide or zoomed-out windows, with every part sharing the same left edge */
 @media (min-width:1101px){.reader-scroll{padding-left:max(24px,calc((100% - 1120px) / 2));padding-right:max(24px,calc((100% - 1120px) / 2))}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.btn:active,.row:active,.nav:active{transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active,.row:active,.nav:active{transform:none}}
 </style>
 </head>
 <body>
@@ -487,8 +500,8 @@ function visible(){
   const box = BOXES.find(b=>b.id===state.box), q = state.q.trim().toLowerCase();
   return state.emails.filter(e => box.test(e) && (!q || (e.name+' '+e.from+' '+e.subject+' '+e.preview+' '+e.id).toLowerCase().includes(q)));
 }
-function toast(msg, problem){
-  const t=$('#toast'); t.textContent=msg; t.classList.toggle('problem', !!problem); t.classList.add('show');
+function toast(msg, problem, tone){
+  const t=$('#toast'); t.textContent=msg; t.classList.toggle('problem', !!problem); t.classList.toggle('good', tone==='good'); t.classList.add('show');
   clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), problem ? 7000 : 2600);   // a problem stays long enough to read
 }
 const setView = v => $('#app').dataset.view = v;
@@ -539,6 +552,7 @@ document.addEventListener('keydown', ev=>{ if(ev.key==='Escape' && lab.open){ la
 let selSeq = 0;
 async function select(id, scroll){
   const my = ++selSeq, before = state.sel;
+  if(state.sel !== id) notice = null;
   if(state.sel !== id) labReset();                                           // closing or switching the email closes its tabs
   state.sel = id; renderList();
   if(scroll) document.querySelector(`.row[data-id="${id}"]`)?.scrollIntoView({block:'nearest'});
@@ -657,6 +671,7 @@ function renderReader(){
     <h2 class="subject">${esc(d.subject)}</h2>
     <div class="meta"><span class="chip ${c}">${esc(t)}</span><span class="chip">${esc(d.id)}</span>${d.ai?`<span class="chip blue">${ico('spark')} AI-assisted</span>`:''}</div>
     ${d.files.length?`<div class="files">${d.files.map(f=>`<a class="file" data-lab="${esc(f.name)}" title="Open in the Test lab" href="/api/attachment/${d.id}/${encodeURIComponent(f.name)}">${ico('clip')}<span>${esc(f.name)}</span><span class="ext">${esc(f.ext)}</span></a>`).join('')}</div>`:''}
+    ${noticeHtml(d)}
     ${verifyCard(d)}
     ${d.ai ? aiDisclaimer(d) : ''}
     ${d.ai_consulted && d.ai_consulted.length ? consultedNote(d) : ''}
@@ -666,7 +681,7 @@ function renderReader(){
 
 /* ------------------------------------------------ landing */
 const SAMPLE = 'email_416';        // one digit apart in the gross weight: easy to miss by eye
-let proof = '';
+let proof = '', example = null, accepted = false;
 function heroHtml(){
   return `<div class="hero"><svg class="mark" viewBox="0 0 38 32" aria-hidden="true"><path d="M5 5v22M10 5v22M15 5v22M20 5v22M2 22L23 10"/><path d="M29 5v22"/><path class="diff" d="M35 5v22"/></svg>
     <h2>Catch it in the draft.</h2>
@@ -682,15 +697,28 @@ function heroHtml(){
 }
 /* a real mismatch from the sample email, so "it" is visible on the first screen; the page works without it */
 async function loadProof(){
-  if(proof || !state.emails.length) return;
+  if(example){ showProof(); return; }
+  if(!state.emails.length) return;
   let d; try{ d = await api('/api/emails/'+SAMPLE); }catch(e){ return; }
   const r = (d.table||[]).find(x=>x.status==='mismatch' && x.si_evidence && x.bl_evidence); if(!r) return;
-  const si = show(r.si), bl = show(r.bl), same = si.length===bl.length;
+  example = {field: r.field.replace(/_kg$/,'').replace(/_/g,' '), si: show(r.si), bl: show(r.bl), sie: r.si_evidence, ble: r.bl_evidence};
+  showProof();
+}
+function showProof(){
+  const {field, si, bl, sie, ble} = example, same = si.length===bl.length;
   const off = same ? [...si].filter((c,i)=>c!==bl[i]).length : 0;
   const marked = (v, other) => [...v].map((c,i)=> same && c!==other[i] ? `<mark>${esc(c)}</mark>` : esc(c)).join('');
-  const field = r.field.replace(/_kg$/,'').replace(/_/g,' ');
-  const side = (cls, title, value, other, ev) => `<div class="${cls}"><small>${title}</small><b>${marked(value, other)}</b><small>“${esc(ev.line)}” · line ${ev.line_no}</small></div>`;
-  proof = `<div class="proof"><h3>${off===1 ? `One digit off in the ${esc(field)}` : `The ${esc(field)} differs`}</h3><div class="pair">${side('good', '✓ Shipping instruction says', si, bl, r.si_evidence)}${side('bad', '✕ Draft bill of lading says: correct it', bl, si, r.bl_evidence)}</div></div>`;
+  const side = (cls, title, value, quote) => `<div class="${cls}"><small>${title}</small><b>${value}</b><small>${quote}</small></div>`;
+  const line = ev => `“${esc(ev.line)}” · line ${ev.line_no}`;
+  const title = accepted ? `Correction accepted: the ${esc(field)} now matches`
+    : off===1 ? `One digit off in the ${esc(field)}` : `The ${esc(field)} differs`;
+  const draft = accepted
+    ? side('good fresh', '✓ Draft corrected', marked(si, bl), `Was <s>${esc(bl)}</s>`)
+    : side('bad', '✕ Draft bill of lading says: correct it', marked(bl, si), line(ble));
+  proof = `<div class="proof ${accepted?'done':''}"><h3>${accepted?ico('checkc'):''}${title}</h3>
+    <div class="pair">${side('good', '✓ Shipping instruction says', marked(si, bl), line(sie))}${draft}</div>
+    <div class="act"><button class="btn ${accepted?'':'accept'}" data-open="${accepted?'undo':'accept'}">${accepted?'Undo':'Accept correction'}</button>
+    <span>${accepted?'Preview only. No document was changed.':'Try it: use the shipping instruction’s value.'}</span></div></div>`;
   const el = $('#proof'); if(el) el.innerHTML = proof;
 }
 function goHome(){
@@ -700,7 +728,12 @@ function goHome(){
 $('#home').onclick = goHome;
 $('#reader-body').addEventListener('click', ev=>{
   const b = ev.target.closest('[data-open]'); if(!b) return;
-  if(b.dataset.open==='sample') select(SAMPLE, true); else setView('list');
+  const what = b.dataset.open;
+  if(what==='accept' || what==='undo'){
+    accepted = what==='accept'; showProof(); $('#proof button')?.focus();
+    toast(accepted ? 'Correction accepted' : 'Correction undone', false, accepted ? 'good' : '');
+  }
+  else if(what==='sample') select(SAMPLE, true); else setView('list');
 });
 
 /* ------------------------------------------------ Test lab */
@@ -763,7 +796,21 @@ function labGoto(n){ const el = document.querySelector(`#lab .ln[data-n="${n}"]`
 
 /* ------------------------------------------------ actions */
 let working = false;
-async function act(url, opt, msg){
+/* what happened to a person's correction, shown on the email itself until they move on */
+let notice = null;
+function outcome(d, kind, changed){
+  const what = changed.length ? `You changed ${changed.join(', ')}. ` : '';
+  if(kind==='resolve') return {tone:'good', title:'Resolved and saved', text:'This case is closed with your note.'};
+  if(d.status==='OK') return {tone:'good', title:'Correction accepted', text:what+'All seven fields now agree.'};
+  if(d.status==='MISMATCH'){
+    const left = (d.table||[]).filter(r=>r.status==='mismatch').map(r=>FIELD[r.field]);
+    return {tone:'warn', title:'Correction saved, but the draft still differs', text:what+`Still different: ${left.join(', ')}.`};
+  }
+  return {tone:'warn', title:'Saved, but this still needs review', text:what+'Something is still blank or unreadable.'};
+}
+const noticeHtml = d => notice && notice.id===d.id ? `<div class="notice ${notice.tone}" role="status">${ico(notice.tone==='good'?'checkc':'warn')}
+  <div><b>${esc(notice.title)}</b><span>${esc(notice.text)}</span></div><button class="btn" id="undoNotice">Undo</button></div>` : '';
+async function act(url, opt, msg, kind, changed){
   if(working) return;                                           // one action at a time: Save then Undo cannot cross over
   const id = state.sel; working = true; document.body.classList.add('working');
   let got;
@@ -771,11 +818,13 @@ async function act(url, opt, msg){
   catch(e){ toast(e.message, true); return; }                   // the form stays as it was, so nothing typed is lost
   finally{ working = false; document.body.classList.remove('working'); }
   const kept = got.kept ? (got.busy ? 'Gemini is busy, so the saved result was kept.' : 'The AI is not available right now, so the saved result was kept.') : null;
+  const result = kind && !kept ? outcome(got, kind, changed||[]) : null;
+  notice = result ? {id, ...result} : null;
   if(state.sel === id){                                         // only redraw if the person is still on this email
     state.detail = got; renderReader();
     lab.data = {}; if(lab.open && lab.active) labOpen(lab.active);        // the marks follow the new result
   }
-  toast(kept || msg);
+  toast(kept || (result ? result.title : msg), false, result ? result.tone : '');
   refreshList().catch(()=>toast('Saved, but the list could not be refreshed. Reload the page to update the counts.', true));
 }
 const post = body => ({method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
@@ -794,12 +843,16 @@ $('#reader').addEventListener('click', ev=>{
   }
   if(ev.target.closest('#recheckBtn')){
     const si={}, bl={};
-    document.querySelectorAll('.form input').forEach(i => (i.dataset.side==='si'?si:bl)[i.dataset.f] = i.value);
-    act(`/api/emails/${id}/recheck`, post({si, bl, note:$('#note').value}), 'Report updated');
+    const changed = new Set();
+    document.querySelectorAll('.form input').forEach(i => {
+      (i.dataset.side==='si'?si:bl)[i.dataset.f] = i.value;
+      if(i.value !== i.defaultValue) changed.add(FIELD[i.dataset.f]);
+    });
+    act(`/api/emails/${id}/recheck`, post({si, bl, note:$('#note').value}), 'Report updated', 'recheck', [...changed]);
   } else if(ev.target.closest('#resolveBtn')){
-    act(`/api/emails/${id}/resolve`, post({note:$('#note').value}), 'Marked as resolved');
-  } else if(ev.target.closest('#undoBtn')){
-    act(`/api/emails/${id}/review`, {method:'DELETE'}, 'Reopened');
+    act(`/api/emails/${id}/resolve`, post({note:$('#note').value}), 'Marked as resolved', 'resolve');
+  } else if(ev.target.closest('#undoBtn') || ev.target.closest('#undoNotice')){
+    act(`/api/emails/${id}/review`, {method:'DELETE'}, 'Undone. The case is open again');
   }
 });
 $('#retryBtn').onclick = async ()=>{
