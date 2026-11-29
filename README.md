@@ -44,7 +44,7 @@ Open the live demo and use the search box, or add `#email_004` to the address to
 | Document fuzzer | 890 layout changes keep their verdict; unfamiliar wording is always escalated (267 of 267); 1,948 injected defects found in the right field |
 | Organisers' ground truth | 100% on the given data and three freshly generated datasets (synthetic, so this is saturated: the fuzzers are the harder test) |
 | A real bug found by the fuzzers | Weights 1 kg apart counted as equal. Fixed and covered by a test |
-| Automated tests | 120 (2 are skipped on a default local run) |
+| Automated tests | 130 (2 are skipped on a default local run) |
 
 Details, the method and the limits: [`validation/REPORT.md`](validation/REPORT.md). The team-labelled sample
 (60 emails labelled by hand, blind to the system) is built but not yet labelled, and the report says so.
@@ -313,4 +313,4 @@ one fails the suite.
 | `docs/` | Architecture diagrams and the architecture document |
 | `supabase/schema.sql` | The one table the app needs |
 | `vercel.json` | Vercel settings |
-| `tests/` | 120 automated tests |
+| `tests/` | 130 automated tests (the page-message tests need Node and are skipped without it) |

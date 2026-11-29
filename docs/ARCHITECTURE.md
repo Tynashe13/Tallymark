@@ -57,7 +57,7 @@ unreadable scan, blank value) and **AWAITING** (only the draft BL was requested)
   compared values.
 - **Failure handling.** One bad email becomes a review case, a corrupt AI cache file is ignored, a database outage
   leaves the inbox readable and makes saves fail with a clear message, posted data must be JSON and size-capped, and
-  the CSV export neutralises spreadsheet formulas. Each has an automated test (120 tests in total).
+  the CSV export neutralises spreadsheet formulas. Each has an automated test (130 tests in total).
 - **Deploy from Git.** Pushing to `main` deploys; other branches get a private preview.
 
 ## Known limits
