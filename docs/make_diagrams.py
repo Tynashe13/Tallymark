@@ -67,7 +67,7 @@ class Svg:
 
 def architecture():
     s = Svg(1600, 900)
-    s.text(40, 62, "SDOC Check: from an email to a verdict", 34, 700)
+    s.text(40, 62, "Tallymark: from an email to a verdict", 34, 700)
     s.text(40, 94, "Rules decide. AI only helps where rules cannot, and a person settles anything uncertain.", 18, 400, MUTED)
 
     # input

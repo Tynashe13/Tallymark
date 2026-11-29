@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Shipping Mail · Document Verification</title>
+<title>Tallymark · Bill of lading checks</title>
+<meta name="description" content="Catch it in the draft. Tallymark compares a shipping instruction with the draft bill of lading and shows the source line behind every mismatch.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%20-3%2038%2038'%20fill='none'%20stroke-width='3'%20stroke-linecap='round'%3E%3Cg%20stroke='%23007aff'%3E%3Cpath%20d='M5%205v22M10%205v22M15%205v22M20%205v22M2%2022L23%2010M29%205v22'/%3E%3C/g%3E%3Cpath%20stroke='%23ff9500'%20d='M35%205v22'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -50,9 +52,12 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #reader{background:var(--read);display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
 
 /* ---------- sidebar ---------- */
-.brand{padding:18px 16px 4px}
-.brand b{display:block;font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.2;white-space:nowrap}
-.brand span{display:block;font-size:11.5px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{display:flex;align-items:center;gap:10px;width:100%;padding:18px 16px 4px;text-align:left}
+.mark{width:34px;height:29px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round}
+.mark .diff{stroke:var(--orange)}
+.bt{min-width:0}
+.brand .bt b{display:block;font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.2;white-space:nowrap}
+.brand .bt span{display:block;font-size:11.5px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-scroll{flex:1;overflow:auto;padding:6px 10px 10px}
 .side-h{font-size:11px;font-weight:600;color:var(--text2);padding:14px 10px 4px}
 .nav{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;border-radius:8px;font-size:13px;text-align:left;color:var(--text)}
@@ -244,7 +249,7 @@ h2.subject{font-size:21px;font-weight:700;letter-spacing:-.25px;margin:16px 0 6p
   #sidebar,#list,#reader{position:absolute;inset:0;width:100%;border:0}
   #app[data-view="boxes"] #list,#app[data-view="boxes"] #reader,#app[data-view="list"] #sidebar,#app[data-view="list"] #reader,
   #app[data-view="detail"] #sidebar,#app[data-view="detail"] #list{display:none}
-  .brand{padding:18px 22px 0}
+  .brand{padding:18px 22px 0;min-height:44px}
   .labtabs{display:none}
   #lab{top:0;width:100%;z-index:8}
   .labdocs{display:flex}
@@ -282,7 +287,7 @@ h2.subject{font-size:21px;font-weight:700;letter-spacing:-.25px;margin:16px 0 6p
 <div id="wall"></div>
 <div id="app" data-view="list">
   <aside id="sidebar" class="glass">
-    <div class="brand"><b>SDOC Check</b><span>Shipping document verification</span></div>
+    <button class="brand" id="home" title="About Tallymark"><svg class="mark" viewBox="0 0 38 32" aria-hidden="true"><path d="M5 5v22M10 5v22M15 5v22M20 5v22M2 22L23 10"/><path d="M29 5v22"/><path class="diff" d="M35 5v22"/></svg><span class="bt"><b>Tallymark</b><span>Bill of lading checks</span></span></button>
     <div class="side-scroll" id="nav"></div>
     <div class="side-foot">
       <div class="pill-ai" id="aipill"><b></b><span>AI status…</span></div>

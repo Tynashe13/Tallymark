@@ -1,8 +1,13 @@
-# SDOC Check: shipping document verification
+# Tallymark: bill of lading checks
 
-Reads a shipping inbox, finds the emails that ask for a document check, compares the Shipping Instruction (SI)
-against the draft Bill of Lading (BL) on seven fields, and reports mismatches. Anything it cannot decide goes to
-a person, with the evidence in front of them. Built for the Averis x Monash Hackathon 2026.
+**Catch it in the draft.**
+
+A mistake in a draft Bill of Lading (BL) is easiest to fix before the bill is issued. Tallymark reads a shipping
+inbox, finds the emails that ask for a document check, compares the Shipping Instruction (SI) against the draft BL
+on seven fields, and shows the source line behind every value. Anything it cannot decide goes to a person.
+
+Built by a team of four for the Averis x Monash Hackathon 2026 (as "SDOC Check"), starting from a teammate's
+prototype. It is a demo on synthetic data, not a production system.
 
 **Live demo: https://sdoc-hackathon.vercel.app** (works on a phone; no login)
 
@@ -35,7 +40,7 @@ Open the live demo and use the search box, or add `#email_004` to the address to
 | Document fuzzer | 890 layout changes keep their verdict; unfamiliar wording is always escalated (267 of 267); 1,948 injected defects found in the right field |
 | Organisers' ground truth | 100% on the given data and three freshly generated datasets (synthetic, so this is saturated: the fuzzers are the harder test) |
 | A real bug found by the fuzzers | Weights 1 kg apart counted as equal. Fixed and covered by a test |
-| Automated tests | 120 |
+| Automated tests | 120 (2 are skipped on a default local run) |
 
 Details, the method and the limits: [`validation/REPORT.md`](validation/REPORT.md). The team-labelled sample
 (60 emails labelled by hand, blind to the system) is built but not yet labelled, and the report says so.
