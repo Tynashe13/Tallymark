@@ -234,6 +234,23 @@ h2.subject{font-size:21px;font-weight:700;letter-spacing:-.25px;margin:16px 0 6p
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.problem{background:rgba(120,34,34,.94);max-width:min(92vw,460px);text-align:center;line-height:1.4}
 
+/* ---------- landing: what the product does, before an email is opened ---------- */
+.hero{max-width:620px;margin:0 auto;padding:4vh 0 20px}
+.hero .mark{width:76px;height:64px}
+.hero h2{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.1;margin:18px 0 10px}
+.hero p{font-size:15.5px;line-height:1.55;color:var(--text2);max-width:52ch}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.hero .cta .btn{font-size:14px;padding:10px 18px}
+.proof{border:.5px solid var(--sep);border-radius:12px;background:var(--card);padding:14px 16px;margin-bottom:18px}
+.proof h3{font-size:13px;font-weight:700;color:var(--orange);margin-bottom:8px}
+.proof .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.proof b{display:block;font-size:14px;overflow-wrap:anywhere}
+.proof small{display:block;font-size:11.5px;color:var(--text2);margin-top:4px;overflow-wrap:anywhere}
+.hero ul{list-style:none;padding:0;display:grid;gap:7px;font-size:13.5px}
+.hero li{display:flex;gap:8px}.hero li svg.i{color:var(--accent);margin-top:2px}
+.hero .fine{font-size:12px;margin-top:18px}
+@media (max-width:520px){.hero h2{font-size:31px}.proof .pair{grid-template-columns:minmax(0,1fr)}}
+
 /* ---------- smaller laptop windows: slimmer columns so the comparison table keeps its room ---------- */
 @media (max-width:1360px){
   #app{grid-template-columns:200px 320px minmax(0,1fr)}
@@ -414,6 +431,7 @@ async function boot(){
       $('#boot').remove(); renderAll(); noteReviewsDown(j);
       const linked = decodeURIComponent(location.hash.slice(1));      // e.g. /#email_004 opens that email
       if(state.emails.some(e=>e.id===linked)) select(linked, true);
+      else { renderReader(); setView('detail'); }          // first visit: show the landing view (phones too)
       return;
     }
     $('#bootBar').style.width = (100*j.done/j.total)+'%';
@@ -615,7 +633,7 @@ function renderReader(){
   const d = state.detail, el = $('#reader-body');
   $('#retryBtn').style.display = d && d.category==='BL_COMPARISON' ? '' : 'none';
   $('#labBtn').style.display = d && d.files.length ? '' : 'none';
-  if(!d){ el.innerHTML = `<div class="blank" style="height:100%"><div>${ico('mail')}<div>No Message Selected</div></div></div>`; return; }
+  if(!d){ el.innerHTML = heroHtml(); loadProof(); return; }
   const [c,t] = chip(d);
   el.innerHTML = `
     <div class="rd-head"><div class="avatar" style="background:linear-gradient(135deg,hsl(${d.hue} 68% 62%),hsl(${(d.hue+35)%360} 72% 50%))">${esc(d.initials)}</div>
@@ -629,6 +647,42 @@ function renderReader(){
     <div class="body">${esc(d.body)}</div>`;
   el.scrollTop = 0;
 }
+
+/* ------------------------------------------------ landing */
+const SAMPLE = 'email_004';
+let proof = '';
+function heroHtml(){
+  return `<div class="hero"><svg class="mark" viewBox="0 0 38 32" aria-hidden="true"><path d="M5 5v22M10 5v22M15 5v22M20 5v22M2 22L23 10"/><path d="M29 5v22"/><path class="diff" d="M35 5v22"/></svg>
+    <h2>Catch it in the draft.</h2>
+    <p>Tallymark compares a shipping instruction with the draft bill of lading on seven fields, before the bill is issued.</p>
+    <div class="cta"><button class="btn primary" data-open="sample">Check a sample draft</button><button class="btn" data-open="inbox">Browse the demo inbox</button></div>
+    <div id="proof">${proof}</div>
+    <ul>
+      <li>${ico('check')}<span>Fixed rules decide every match. AI never does.</span></li>
+      <li>${ico('check')}<span>Every extracted value shows the document line it came from.</span></li>
+      <li>${ico('check')}<span>Anything uncertain goes to a person.</span></li>
+    </ul>
+    <p class="fine">A portfolio demo, built and tested on synthetic hackathon data. No login.</p></div>`;
+}
+/* a real mismatch from the sample email, so "it" is visible on the first screen; the page works without it */
+async function loadProof(){
+  if(proof || !state.emails.length) return;
+  let d; try{ d = await api('/api/emails/'+SAMPLE); }catch(e){ return; }
+  const diffs = (d.table||[]).filter(x=>x.status==='mismatch' && x.si_evidence && x.bl_evidence);
+  const r = diffs.find(x=>x.field==='notify_party') || diffs[0]; if(!r) return;    // the clearest one in the sample
+  const side = (title, value, ev) => `<div><small>${title}</small><b>${esc(value)}</b><small>“${esc(ev.line)}” · line ${ev.line_no}</small></div>`;
+  proof = `<div class="proof"><h3>The ${esc(r.field.replace(/_/g,' '))} differs</h3><div class="pair">${side('Shipping instruction', r.si, r.si_evidence)}${side('Draft bill of lading', r.bl, r.bl_evidence)}</div></div>`;
+  const el = $('#proof'); if(el) el.innerHTML = proof;
+}
+function goHome(){
+  selSeq++; labReset(); state.sel = null; state.detail = null; history.replaceState(null,'',location.pathname);
+  renderList(); renderReader(); setView('detail');
+}
+$('#home').onclick = goHome;
+$('#reader-body').addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-open]'); if(!b) return;
+  if(b.dataset.open==='sample') select(SAMPLE, true); else setView('list');
+});
 
 /* ------------------------------------------------ Test lab */
 const lab = {tabs:[], active:null, open:false, data:{}, focus:null, fresh:null};
