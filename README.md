@@ -10,7 +10,7 @@ Bill of lading checks that show the source line behind every value.
 
 ![Python 3.12](https://img.shields.io/badge/Python%203.12-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) ![Gemini optional](https://img.shields.io/badge/Gemini%20optional-8E75B2?logo=googlegemini&logoColor=white) ![130 tests](https://img.shields.io/badge/130%20tests-30B455?logo=pytest&logoColor=white)
 
-**[Live demo](https://sdoc-hackathon.vercel.app)** (works on a phone, no login) · **[One-page overview](docs/Tallymark-Overview.pdf)** · **[Architecture](docs/ARCHITECTURE.md)**
+**[Live demo](https://tallymark-app.vercel.app)** (works on a phone, no login) · **[One-page overview](docs/Tallymark-Overview.pdf)** · **[Architecture](docs/ARCHITECTURE.md)**
 
 ![Tallymark showing one digit off in a draft bill of lading's gross weight](docs/screenshot.png)
 
