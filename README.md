@@ -1,12 +1,20 @@
-# SDOC Check: shipping document verification
+# Tallymark: bill of lading checks
 
-Reads a shipping inbox, finds the emails that ask for a document check, compares the Shipping Instruction (SI)
-against the draft Bill of Lading (BL) on seven fields, and reports mismatches. Anything it cannot decide goes to
-a person, with the evidence in front of them. Built for the Averis x Monash Hackathon 2026.
+**Catch it in the draft.**
+
+A mistake in a draft Bill of Lading (BL) is easiest to fix before the bill is issued. Tallymark reads a shipping
+inbox, finds the emails that ask for a document check, compares the Shipping Instruction (SI) against the draft BL
+on seven fields, and shows the source line behind every value. Anything it cannot decide goes to a person.
+
+Built by a team of four for the Averis x Monash Hackathon 2026 (as "SDOC Check"), starting from a teammate's
+prototype. It is a demo on synthetic data, not a production system.
 
 **Live demo: https://sdoc-hackathon.vercel.app** (works on a phone; no login)
 
-**One-page overview (PDF):** [docs/SDOC-Check-Overview.pdf](docs/SDOC-Check-Overview.pdf)
+**One-page overview (PDF):** [docs/Tallymark-Overview.pdf](docs/Tallymark-Overview.pdf)
+(the original hackathon overview is [docs/SDOC-Check-Overview.pdf](docs/SDOC-Check-Overview.pdf))
+
+![Tallymark showing one digit off in a draft bill of lading's gross weight](docs/screenshot.png)
 
 ![How one email becomes a verdict](docs/architecture.png)
 
@@ -17,6 +25,7 @@ Open the live demo and use the search box, or add `#email_004` to the address to
 | Email | What it shows |
 |---|---|
 | `email_001` | A clean check: "No mismatch detected" |
+| `email_416` | One digit off in the gross weight (the landing page sample) |
 | `email_004` | Two mismatches (consignee, notify party), each with the exact SI and BL line it was read from |
 | `email_003` | A request for the draft BL: nothing to compare yet, and it says so instead of passing |
 | `email_516` | A blank value: the case goes to review. Fill it in, press *Save & re-check*, then *Undo* |
@@ -35,7 +44,7 @@ Open the live demo and use the search box, or add `#email_004` to the address to
 | Document fuzzer | 890 layout changes keep their verdict; unfamiliar wording is always escalated (267 of 267); 1,948 injected defects found in the right field |
 | Organisers' ground truth | 100% on the given data and three freshly generated datasets (synthetic, so this is saturated: the fuzzers are the harder test) |
 | A real bug found by the fuzzers | Weights 1 kg apart counted as equal. Fixed and covered by a test |
-| Automated tests | 120 |
+| Automated tests | 130 (2 are skipped on a default local run) |
 
 Details, the method and the limits: [`validation/REPORT.md`](validation/REPORT.md). The team-labelled sample
 (60 emails labelled by hand, blind to the system) is built but not yet labelled, and the report says so.
@@ -304,4 +313,4 @@ one fails the suite.
 | `docs/` | Architecture diagrams and the architecture document |
 | `supabase/schema.sql` | The one table the app needs |
 | `vercel.json` | Vercel settings |
-| `tests/` | 120 automated tests |
+| `tests/` | 130 automated tests (the page-message tests need Node and are skipped without it) |
