@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tallymark overview</title>
+<!-- Source of Tallymark-Overview.pdf: open in Chrome and print to PDF (A4, default margins, background graphics on). -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:9mm 14mm}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{width:182mm;font:10pt/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;color:#1d1d1f}
+header{display:flex;align-items:center;gap:4mm;padding:4mm 5mm;border-radius:4mm;background:radial-gradient(55% 150% at 5% 20%,#ff9fd2 0,transparent 62%),radial-gradient(50% 150% at 95% 10%,#7cc4ff 0,transparent 62%),radial-gradient(60% 140% at 70% 110%,#b7a2ff 0,transparent 62%),radial-gradient(40% 130% at 20% 110%,#ffd591 0,transparent 62%),#dfe5f6}
+header img{width:18mm;height:18mm}h1{font-size:25pt;letter-spacing:-.6px;line-height:1.05}header p{font-size:12.5pt;font-weight:600;color:#0062cc}
+.lead{margin:3mm 0;font-size:10.5pt}
+.shot{display:block;width:114mm;margin:0 auto;border:.5px solid #d6d6de;border-radius:2.5mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin:4mm 0}
+h2{font-size:11.5pt;color:#007aff;margin-bottom:1.5mm}ul{padding-left:4mm}li{margin-bottom:.5mm}li::marker{color:#ff9500}
+h2.s{margin-top:2.5mm}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}td{padding:1mm 0;border-bottom:.5px solid #e3e3ea}td+td{text-align:right;font-weight:700;white-space:nowrap;padding-left:3mm}
+.note{margin-top:2mm;font-size:9pt}
+.flow{display:block;width:114mm;margin:0 auto}
+footer{margin-top:3mm;font-size:8.5pt;color:#57575c;border-top:.5px solid #d6d6de;padding-top:2mm}
+a{color:#0062cc}
+</style>
+<header><img src="logo.svg" alt=""><div><h1>Tallymark</h1><p>Catch it in the draft.</p></div></header>
+<p class="lead">Tallymark compares a shipping instruction (SI) with the draft bill of lading (BL) on seven fields, before the bill is issued, and shows the source line behind every value.</p>
+<img class="shot" src="screenshot.png" alt="Tallymark landing page">
+<div class="cols">
+<section><h2>How it decides</h2><ul><li>Fixed rules decide every match. AI never does.</li><li>Every extracted value shows the document line it came from.</li><li>Blank values, scans and wrong documents go to a person.</li><li>Gemini is optional: it suggests, reads scans and explains.</li></ul>
+<h2 class="s">Seven fields</h2><p>Shipper, consignee, notify party, port of loading, port of discharge, container count, gross weight.</p></section>
+<section><h2>What was measured</h2><table><tr><td>Field fuzzer: real defects caught</td><td>1,572</td></tr><tr><td>Document fuzzer: injected defects found</td><td>1,948</td></tr><tr><td>Unfamiliar wording escalated</td><td>267 of 267</td></tr><tr><td>Automated tests (2 skipped locally)</td><td>130</td></tr></table>
+<p class="note">The fuzzers found a real bug: weights 1 kg apart counted as equal. It is fixed and covered by a test.</p></section>
+</div>
+<h2>From an email to a verdict</h2><img class="flow" src="architecture.png" alt="How one email becomes a verdict">
+<footer>Built by a team of four for the Averis x Monash Hackathon 2026 (as "SDOC Check"), starting from a teammate's prototype. A demo built and tested on synthetic data, not a production system. Python, Flask, Supabase, Vercel, optional Gemini.<br><a href="https://github.com/Tynashe13/Tallymark">github.com/Tynashe13/Tallymark</a> · <a href="https://sdoc-hackathon.vercel.app">sdoc-hackathon.vercel.app</a></footer>
+</html>
