@@ -129,10 +129,11 @@ c = app.app.test_client()
 d = c.get("/api/emails/email_004").get_json()
 listed = next(e for e in c.get("/api/emails").get_json()["emails"] if e["id"] == "email_004")
 rows = {x["email_id"]: x for x in csv.DictReader(io.StringIO(c.get("/api/report.csv").get_data(as_text=True)))}
-si = {r["field"]: r["si"] for r in d["table"]}
-fixed = c.post("/api/emails/email_004/recheck", json={"si": si, "bl": si, "note": "corrected"}).get_json()
+case = c.get("/api/emails/email_516").get_json()
+values = {f: case["form"]["si"].get(f) or case["form"]["bl"].get(f) for f in case["fields"]}
+fixed = c.post("/api/emails/email_516/recheck", json={"si": values, "bl": values, "note": "corrected"}).get_json()
 print(json.dumps({"text": d["ai_explanation"], "chip": listed["ai"], "note": d["ai_notes"], "csv": rows["email_004"]["why (plain language)"],
-                  "csv_ai": rows["email_004"]["ai_assisted"], "after_correction": fixed["ai_explanation"]}))
+                  "csv_ai": rows["email_004"]["ai_assisted"], "before_correction": case["ai_explanation"], "after_correction": fixed["ai_explanation"]}))
 '''
 
 
@@ -140,7 +141,10 @@ class TestAppShowsTheExplanation(unittest.TestCase):
     def test_a_matching_explanation_is_shown_tagged_and_used_in_the_csv_then_hidden_after_a_correction(self):
         f = explain.facts(RESULTS["email_004"])
         text = "The consignee and notify party differ: the SI says East Bright FZ-LLC, the BL says UAB Novakopa."
-        r = run_app(CHECK, {"email_004": {"text": text, "basis": explain.basis(f)}})
+        other = "The gross weight is blank in the shipping instruction."
+        r = run_app(CHECK, {"email_004": {"text": text, "basis": explain.basis(f)},
+                            "email_516": {"text": other, "basis": explain.basis(explain.facts(RESULTS["email_516"]))}})
+        self.assertEqual(r["before_correction"], other)
         self.assertEqual(r["text"], text)
         self.assertTrue(r["chip"])
         self.assertTrue(any("wrote the plain-language explanation" in n for n in r["note"]))

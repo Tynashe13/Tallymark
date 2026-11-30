@@ -358,6 +358,8 @@ def api_recheck(eid):
     """A person supplies/corrects the values; the report is recomputed from them."""
     if eid not in EMAILS or not STATE["ready"]:
         abort(404)
+    if STATE["results"][eid]["status"] != "NEEDS_REVIEW":   # the machine's verdict, not an earlier correction
+        return jsonify(error="Only a case that needs review can be corrected."), 409
     body = _json_body()
     si, bl = _side(body, "si"), _side(body, "bl")
     table = pipeline.with_evidence(field_table(si, bl), *_kept_evidence(eid, si, bl))

@@ -162,17 +162,18 @@ out = {}
 c = app.app.test_client()
 eid = app.ORDER[0]
 bl = next(i for i in app.ORDER if app.STATE["results"][i]["category"] == "BL_COMPARISON")
+review = next(i for i in app.ORDER if app.STATE["results"][i]["status"] == "NEEDS_REVIEW")
 
 out["headers"] = {k: c.get("/healthz").headers.get(k) for k in ("X-Content-Type-Options", "X-Frame-Options")}
 out["plain_text_post"] = c.post(f"/api/emails/{eid}/resolve", data="{}", content_type="text/plain").status_code
-out["list_body"] = c.post(f"/api/emails/{bl}/recheck", json=["x"]).status_code
-out["list_values"] = c.post(f"/api/emails/{bl}/recheck", json={"si": [1], "bl": "x"}).status_code
+out["list_body"] = c.post(f"/api/emails/{review}/recheck", json=["x"]).status_code
+out["list_values"] = c.post(f"/api/emails/{review}/recheck", json={"si": [1], "bl": "x"}).status_code
 out["too_large"] = c.post(f"/api/emails/{eid}/resolve", data="a" * 70000, content_type="application/json").status_code
 out["undo_unknown"] = c.delete("/api/emails/nope/review").status_code
 detail0 = c.get(f"/api/emails/{eid}").get_json()
 r = c.get("/api/emails/nope"); out["not_found"] = [r.status_code, r.get_json()["error"]]
 r = c.put(f"/api/emails/{eid}/resolve", json={}); out["wrong_method"] = [r.status_code, r.get_json()["error"]]
-r = c.post(f"/api/emails/{bl}/recheck", json={}); out["fill_in"] = r.get_json()["error"]
+r = c.post(f"/api/emails/{review}/recheck", json={}); out["fill_in"] = r.get_json()["error"]
 with mock.patch.object(app, "detail", side_effect=KeyError("secret internal detail")):
     r = c.get(f"/api/emails/{eid}"); out["crash"] = [r.status_code, r.get_json()["error"]]
 with mock.patch.object(app, "read_attachment", side_effect=RuntimeError("odd reader failure")):

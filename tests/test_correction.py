@@ -36,31 +36,26 @@ out = {}
 
 out["before"] = get(SAMPLE)
 si, bl = sides(out["before"])
-
-r = c.post(f"/api/emails/{SAMPLE}/recheck", json={"si": si, "bl": {**bl, WEIGHT: "999,999 KG"}})
-out["still_wrong"] = r.get_json()
-
-r = c.post(f"/api/emails/{SAMPLE}/recheck", json={"si": si, "bl": {**bl, WEIGHT: si[WEIGHT]}, "note": "fixed"})
-out["accepted_code"], out["accepted"], out["accepted_listed"] = r.status_code, r.get_json(), listed(SAMPLE)
-out["accepted_again"] = get(SAMPLE)
-
-out["undone"] = c.delete(f"/api/emails/{SAMPLE}/review").get_json()
-out["undone_listed"] = listed(SAMPLE)
-
-r = c.post(f"/api/emails/{SAMPLE}/recheck", json={"si": si, "bl": {**bl, WEIGHT: ""}})
-out["blank_code"], out["blank_error"], out["after_blank"] = r.status_code, r.get_json()["error"], get(SAMPLE)
+r = c.post(f"/api/emails/{SAMPLE}/recheck", json={"si": si, "bl": {**bl, WEIGHT: si[WEIGHT]}})
+out["refused_code"], out["after_refused"] = r.status_code, get(SAMPLE)
 
 review = get(BLANK)
 out["review_before"] = review
-filled = {s: {f: (review["form"][s].get(f) if isinstance(review.get("form"), dict) else None) for f in si}
-          for s in ("si", "bl")}
-for f in si:
-    one = filled["si"][f] or filled["bl"][f]
-    filled["si"][f] = filled["si"][f] or one
-    filled["bl"][f] = filled["bl"][f] or one
-r = c.post(f"/api/emails/{BLANK}/recheck", json=filled)
-out["review_code"], out["review_after"] = r.status_code, r.get_json()
-c.delete(f"/api/emails/{BLANK}/review")
+si = {f: review["form"]["si"].get(f) or review["form"]["bl"].get(f) for f in review["fields"]}
+bl = {f: review["form"]["bl"].get(f) or review["form"]["si"].get(f) for f in review["fields"]}
+
+r = c.post(f"/api/emails/{BLANK}/recheck", json={"si": si, "bl": {**bl, WEIGHT: "999,999 KG"}})
+out["still_wrong"] = r.get_json()
+
+r = c.post(f"/api/emails/{BLANK}/recheck", json={"si": si, "bl": bl, "note": "fixed"})
+out["accepted_code"], out["accepted"], out["accepted_listed"] = r.status_code, r.get_json(), listed(BLANK)
+out["accepted_again"] = get(BLANK)
+
+out["undone"] = c.delete(f"/api/emails/{BLANK}/review").get_json()
+out["undone_listed"] = listed(BLANK)
+
+r = c.post(f"/api/emails/{BLANK}/recheck", json={"si": si, "bl": {**bl, WEIGHT: ""}})
+out["blank_code"], out["blank_error"], out["after_blank"] = r.status_code, r.get_json()["error"], get(BLANK)
 
 out["resolved"] = c.post(f"/api/emails/{BLANK}/resolve", json={"note": "asked the sender"}).get_json()
 out["reopened"] = c.delete(f"/api/emails/{BLANK}/review").get_json()
@@ -99,8 +94,8 @@ class ServerCorrectionTest(unittest.TestCase):
         self.assertEqual(self.out["accepted_listed"]["status"], "OK")
         self.assertTrue(self.out["accepted_listed"]["human"])
 
-    def test_undo_brings_the_mismatch_back(self):
-        self.assertEqual(self.out["undone"]["status"], "MISMATCH")
+    def test_undo_brings_the_review_case_back(self):
+        self.assertEqual(self.out["undone"]["status"], "NEEDS_REVIEW")
         self.assertFalse(self.out["undone"].get("review"))
         self.assertFalse(self.out["undone_listed"]["human"])
 
@@ -109,10 +104,11 @@ class ServerCorrectionTest(unittest.TestCase):
         self.assertIn("weight", self.out["blank_error"].lower())
         self.assertFalse(self.out["after_blank"].get("review"))
 
-    def test_filling_in_a_review_case_closes_it(self):
+    def test_only_a_case_that_needs_review_can_be_corrected(self):
         self.assertEqual(self.out["review_before"]["status"], "NEEDS_REVIEW")
-        self.assertEqual(self.out["review_code"], 200)
-        self.assertEqual(self.out["review_after"]["status"], "OK")
+        self.assertEqual(self.out["refused_code"], 409)
+        self.assertEqual(self.out["after_refused"]["status"], "MISMATCH")
+        self.assertFalse(self.out["after_refused"].get("review"))
 
     def test_resolve_and_reopen(self):
         self.assertEqual(self.out["resolved"]["review"]["action"], "resolved")
