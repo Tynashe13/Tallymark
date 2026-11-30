@@ -75,7 +75,7 @@ Details, the method and the limits: [`validation/REPORT.md`](validation/REPORT.m
 
 ## Run it locally
 
-You need Python 3.9 or newer.
+You need Python 3.10 or newer (3.12 recommended).
 
 ```
 git clone https://github.com/Tynashe13/Tallymark.git
@@ -189,4 +189,4 @@ one fails the suite.
 | `docs/` | Logo, screenshot, diagrams, overview and the architecture document |
 | `supabase/schema.sql` | The one table the app needs |
 | `vercel.json` | Vercel settings |
-| `tests/` | 130 automated tests (the page-message tests need Node and are skipped without it) |
+| `tests/` | 130 automated tests. 2 skip because the saved results include Gemini output; 3 more skip without Node |
