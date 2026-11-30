@@ -8,15 +8,18 @@
 
 Bill of lading checks that show the source line behind every value.
 
-![Python 3.12](https://img.shields.io/badge/Python%203.12-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) ![Gemini optional](https://img.shields.io/badge/Gemini%20optional-8E75B2?logo=googlegemini&logoColor=white) ![130 tests](https://img.shields.io/badge/130%20tests-30B455?logo=pytest&logoColor=white)
+**[Try the live demo](https://tallymark-app.vercel.app)** (works on a phone, no login) · **[One-page overview](docs/Tallymark-Overview.pdf)** · **[Architecture](docs/ARCHITECTURE.md)** · [Report a wrong verdict](https://github.com/Tynashe13/Tallymark/issues/new)
 
-**[Live demo](https://tallymark-app.vercel.app)** (works on a phone, no login) · **[One-page overview](docs/Tallymark-Overview.pdf)** · **[Architecture](docs/ARCHITECTURE.md)**
+[![Tests](https://github.com/Tynashe13/Tallymark/actions/workflows/tests.yml/badge.svg)](https://github.com/Tynashe13/Tallymark/actions/workflows/tests.yml) ![Python 3.12](https://img.shields.io/badge/Python%203.12-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) ![Gemini optional](https://img.shields.io/badge/Gemini%20optional-8E75B2?logo=googlegemini&logoColor=white)
 
-![Tallymark showing one digit off in a draft bill of lading's gross weight](docs/screenshot.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="Tallymark showing one digit off in a draft bill of lading's gross weight" src="docs/screenshot.png">
+</picture>
 
 </div>
 
-## About
+## Why this exists
 
 A mistake in a draft Bill of Lading (BL) is easiest to fix before the bill is issued. Tallymark reads a shipping
 inbox, finds the emails that ask for a document check, and compares the Shipping Instruction (SI) with the draft BL
